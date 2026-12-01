@@ -13,7 +13,7 @@ The public brochure pages remain static and read published page content and scho
 
 The backend project is under `supabase/`:
 
-- `migrations/` — the initial school schema and incremental workflow/operations migrations. No learner or school seed data is included.
+- `migrations/` — the initial school schema, incremental workflow/operations migrations, and the explicitly requested Saxonsea 2027 package catalog. No learner or school seed data is included.
 - `functions/parent-access` — rate-limited PIN verification and a short-lived, learner-scoped parent session.
 - `functions/admin-create-parent-share-link` — admin-only, seven-day direct gallery links for active learners with approved consent and published photos.
 - `functions/parent-gallery` and `functions/parent-end-session` — private signed photo URLs and session revocation.
@@ -33,8 +33,9 @@ The initial migration `20261115141400_initial_school_backend.sql` has already be
 
 1. `supabase/migrations/20261116010000_admin_workflows.sql`
 2. `supabase/migrations/20261116020000_admin_operations.sql`
+3. `supabase/migrations/20261201101500_saxonsea_2027_packages.sql`
 
-Do not run `supabase db push` unless the project migration history has first been checked and correctly reconciled. The operations migration adds schedule and payment safeguards, guardian/photo workflow tables, watermarked preview paths, download approvals, and admin audit events.
+The Saxonsea 2027 package migration deactivates previous active package offers without deleting them or changing order history, then creates or updates the four current offers and prices. Do not run `supabase db push` unless the project migration history has first been checked and correctly reconciled. The operations migration adds schedule and payment safeguards, guardian/photo workflow tables, watermarked preview paths, download approvals, and admin audit events.
 
 The Edge Functions import the existing `supabase/functions/_shared` helpers. From the repository root, deploy them with the Supabase CLI:
 
