@@ -3241,3 +3241,24 @@ main.container-xxl.error-page {
         transition: none;
     }
 }
+
+.package-card__eyebrow {
+    margin: 0 0 7px;
+    color: #9b7d45;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.package-includes {
+    margin: 0 0 18px;
+    padding-left: 18px;
+    color: var(--secondary);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.package-includes li {
+    margin: 5px 0;
+}

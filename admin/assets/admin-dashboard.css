@@ -2018,3 +2018,17 @@ input[type="range"].field-control {
         grid-template-columns: 1fr;
     }
 }
+
+
+/* Saxonsea single-school identity panel */
+.admin-page .school-identity-panel {
+    margin-bottom: 18px;
+    border-left: 3px solid var(--admin-bronze);
+}
+.admin-page .school-identity-panel h3 {
+    margin: 0 0 7px;
+    font-size: 18px;
+}
+.admin-page .school-identity-panel p:last-child {
+    margin-bottom: 0;
+}

@@ -21,6 +21,7 @@
     let currentAdminUserId = '';
     const records = {
         schools: [],
+        otherSchools: [],
         projects: [],
         classes: [],
         learners: [],
@@ -407,7 +408,7 @@
 
     function makeForm(title, fields, onSubmit) {
         const section = element('details', 'backend-module admin-form-disclosure');
-        section.open = title === 'Add school';
+        section.open = title === 'Register Saxonsea Primary School';
         section.appendChild(element('summary', 'admin-form-summary', title));
         const form = element('form', 'backend-form backend-form--grid');
         fields.forEach(function (field) {
@@ -1060,18 +1061,19 @@
         const headingCopy = document.createElement('div');
         headingCopy.append(
             element('h2', '', 'Overview'),
-            element('p', '', 'Live website, booking, school, order and fulfilment activity.')
+            element('p', '', 'MCM Photography operations and Saxonsea Primary School photography activity.')
         );
         heading.appendChild(headingCopy);
         section.appendChild(heading);
 
         const metrics = element('div', 'stat-grid stat-grid--overview');
         [
-            { label: 'Schools', value: records.schools.length, detail: 'in this workspace', tone: 'bronze', icon: 'fa-school', target: 'schools' },
+            { label: 'School', value: records.schools.some(function (item) { return String(item.name || '').trim().toLowerCase() === 'saxonsea primary school'; }) ? '1' : '0', detail: 'Saxonsea Primary School', tone: 'bronze', icon: 'fa-school', target: 'schools' },
             { label: 'Active projects', value: records.projects.filter(function (item) { return item.status === 'active'; }).length, detail: 'school photography projects', tone: 'amber', icon: 'fa-folder-open', target: 'schools' },
             { label: 'Learners', value: records.learners.length, detail: 'registered learner records', tone: 'green', icon: 'fa-users', target: 'schools' },
             { label: 'New bookings', value: records.bookings.filter(function (item) { return item.status === 'new'; }).length, detail: 'awaiting first contact', tone: 'slate', icon: 'fa-calendar-check', target: 'bookings' },
-            { label: 'Open orders', value: records.orders.filter(function (item) { return item.status === 'submitted' || item.status === 'confirmed'; }).length, detail: 'unpaid requests in progress', tone: 'green', icon: 'fa-box', target: 'orders' }
+            { label: 'Open orders', value: records.orders.filter(function (item) { return item.status === 'submitted' || item.status === 'confirmed'; }).length, detail: 'requests in progress', tone: 'green', icon: 'fa-box', target: 'orders' },
+            { label: 'Photos awaiting review', value: records.photos.filter(function (item) { return !item.is_archived && (!item.learner_id || !item.is_published); }).length, detail: 'assignment or publication action', tone: 'amber', icon: 'fa-camera', target: 'photos' }
         ].forEach(function (metric) {
             const card = element('button', 'stat-card ' + metric.tone);
             card.type = 'button';
@@ -1470,39 +1472,53 @@
         bindWorkspaceControls();
         sectionRoot.replaceChildren(
             makeSection('overview', 'Overview', ''),
-            makeSection('website', 'Website Management', 'Edit public text, image and link slots marked with data-cms-key, and manage school packages.'),
-            makeSection('bookings', 'Bookings', 'Review and update public booking requests.'),
+            makeSection('website', 'Website Management', 'Manage public website pages, images, photography packages and published content.'),
+            makeSection('bookings', 'Bookings', 'Manage every booking request, schedule, client response, deposit, calendar entry and booking history.'),
             makeSection(
                 'schools',
-                'Schools & Learners',
-                'Manage schools, projects, classes, learners, photo consent, and parent access.'
+                'Saxonsea School Management',
+                'Manage Saxonsea Primary School information, academic-year projects, classes, learners, guardians, consent and parent access.'
             ),
             makeSection(
                 'photos',
                 'Photo Management',
-                'Upload private learner photos and control which images appear in parent galleries.'
+                'Manage photography projects, batch uploads, learner assignment, private previews, consent checks and parent-gallery publishing.'
             ),
-            makeSection('orders', 'Orders & Payments', 'Manage unpaid parent requests and admin-created orders. No online payment processing is enabled.'),
-            makeSection('production', 'Production & Deliveries', 'Update print production and delivery status for each order.'),
-            makeSection('settings', 'Settings', 'Review your administrator account and workspace status.')
+            makeSection('orders', 'Orders & Payments', 'Review parent orders, inspect selected photographs and packages, record and verify payments, and manage order status. Online payment processing is disabled.'),
+            makeSection('production', 'Production & Deliveries', 'Track confirmed orders through printing, quality checks, collection and delivery.'),
+            makeSection('settings', 'Settings', 'Configure MCM Photography business details, booking availability, watermarking, gallery defaults, notifications and administrator access.')
         );
         const websiteSection = sectionRoot.querySelector('[data-admin-section="website"]');
         const bookingsSection = sectionRoot.querySelector('[data-admin-section="bookings"]');
         const ordersSection = sectionRoot.querySelector('[data-admin-section="orders"]');
         const productionSection = sectionRoot.querySelector('[data-admin-section="production"]');
         const schoolsSection = sectionRoot.querySelector('[data-admin-section="schools"]');
+        const schoolIdentityPanel = makePanel('Single-school workspace');
+        schoolIdentityPanel.classList.add('school-identity-panel');
+        schoolIdentityPanel.appendChild(element('h3', '', 'Saxonsea Primary School'));
+        schoolIdentityPanel.appendChild(element('p', 'text-muted', 'All school projects, classes, learner records, photographs and parent galleries shown in this dashboard are scoped to Saxonsea Primary School.'));
+        if (records.otherSchools.length && !records.schools.length) {
+            schoolIdentityPanel.appendChild(element('p', 'backend-status is-error', 'Existing school records were found, but Saxonsea Primary School is not yet registered. Review and migrate existing school-linked data before creating the Saxonsea record; the single-school setup intentionally prevents adding a second school alongside existing records.'));
+        }
+        schoolsSection.appendChild(schoolIdentityPanel);
         websiteSection.appendChild(element(
             'p',
             'text-muted',
-            'Choose a page and section from the lists below. Use Text for wording, Image for photos, or Link for a button or link.'
+            'Manage the public MCM Photography website here. Edit page text, image and link slots, update school photography packages, and publish or unpublish content.'
         ));
-        const schoolForm = makeForm('Add school', [
+        const schoolForm = makeForm('Register Saxonsea Primary School', [
             makeField('School name', 'schoolName', 'text', { required: true, maxLength: 160 }),
             makeField('Contact email', 'schoolEmail', 'email', { maxLength: 254 }),
             makeField('Phone', 'schoolPhone', 'tel', { maxLength: 40 }),
             makeField('Address', 'schoolAddress', 'text', { maxLength: 500 })
         ], async function (data) {
-            const name = String(data.get('schoolName')).trim();
+            if (records.schools.some(function (item) { return String(item.name || '').trim().toLowerCase() === 'saxonsea primary school'; })) {
+                throw new Error('Saxonsea Primary School is already registered. Edit its existing school record instead.');
+            }
+            if (records.otherSchools.length) {
+                throw new Error('Other school records still exist in the database. Migrate their linked projects, classes, learners and orders before registering Saxonsea Primary School.');
+            }
+            const name = 'Saxonsea Primary School';
             const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
             await window.MCMBackend.admin.create('schools', {
                 name: name,
@@ -1512,8 +1528,11 @@
                 address: String(data.get('schoolAddress') || '').trim()
             });
         });
-        const projectForm = makeForm('Add school project', [
-            makeField('School', 'projectSchool', 'select', { required: true, items: records.schools, label: function (item) { return item.name; } }),
+        const schoolNameControl = schoolForm.querySelector('[name="schoolName"]');
+        if (schoolNameControl) { schoolNameControl.value = 'Saxonsea Primary School'; schoolNameControl.readOnly = true; }
+        schoolForm.open = records.schools.length === 0;
+        const projectForm = makeForm('Add Saxonsea photography project', [
+            makeField('School', 'projectSchool', 'select', { required: true, items: records.schools.filter(function (item) { return String(item.name || '').trim().toLowerCase() === 'saxonsea primary school'; }), label: function (item) { return item.name; } }),
             makeField('Project name', 'projectName', 'text', { required: true, maxLength: 160 }),
             makeField('School year', 'projectYear', 'number', { required: true, min: 2000, max: 2200, step: 1 }),
             makeField('Photography start date (optional)', 'projectStartDateNew', 'date', {}),
@@ -1612,13 +1631,13 @@
             setStatus(String(count) + ' active parent session(s) revoked.');
         });
         const schoolEditForm = makeForm('Edit school details', [
-            makeField('School', 'schoolEditRecord', 'select', { required: true, items: records.schools, label: function (item) { return item.name; } }),
+            makeField('School', 'schoolEditRecord', 'select', { required: true, items: records.schools.filter(function (item) { return String(item.name || '').trim().toLowerCase() === 'saxonsea primary school'; }), label: function (item) { return item.name; } }),
             makeField('Name', 'schoolEditName', 'text', { required: true, maxLength: 160 }),
             makeField('URL slug', 'schoolEditSlug', 'text', { required: true, maxLength: 80, pattern: '[a-z0-9]+(-[a-z0-9]+)*' }),
             makeField('Contact email', 'schoolEditEmail', 'email', { maxLength: 254 }),
             makeField('Phone', 'schoolEditPhone', 'tel', { maxLength: 40 }),
             makeField('Address', 'schoolEditAddress', 'text', { maxLength: 500 }),
-            makeField('Active', 'schoolEditActive', 'select', { required: true, items: [{ id: 'true', name: 'Active' }, { id: 'false', name: 'Inactive' }], label: function (item) { return item.name; } })
+            makeField('School status', 'schoolEditActive', 'select', { required: true, items: [{ id: 'true', name: 'Active (required)' }], label: function (item) { return item.name; } })
         ], async function (data) {
             await window.MCMBackend.admin.update('schools', data.get('schoolEditRecord'), {
                 name: String(data.get('schoolEditName')).trim(),
@@ -1626,13 +1645,13 @@
                 contact_email: String(data.get('schoolEditEmail') || '').trim(),
                 phone: String(data.get('schoolEditPhone') || '').trim(),
                 address: String(data.get('schoolEditAddress') || '').trim(),
-                is_active: String(data.get('schoolEditActive')) === 'true'
+                is_active: true
             });
         });
         schoolEditForm.id = 'schoolEditForm';
         const projectEditForm = makeForm('Edit photography project', [
             makeField('Project', 'projectEditRecord', 'select', { required: true, items: records.projects, label: function (item) { return item.name + ' (' + item.school_year + ')'; } }),
-            makeField('School', 'projectEditSchool', 'select', { required: true, items: records.schools, label: function (item) { return item.name; } }),
+            makeField('School', 'projectEditSchool', 'select', { required: true, items: records.schools.filter(function (item) { return String(item.name || '').trim().toLowerCase() === 'saxonsea primary school'; }), label: function (item) { return item.name; } }),
             makeField('Project name', 'projectEditName', 'text', { required: true, maxLength: 160 }),
             makeField('School year', 'projectEditYear', 'number', { required: true, min: 2000, max: 2200, step: 1 }),
             makeField('Photography start date', 'projectStartDate', 'date', {}),
@@ -1745,14 +1764,14 @@
         });
         guardianLinkForm.id = 'guardianLinkForm';
         [
-            makeTaskGroup('1. Register a school', 'Start here. Add a school and its contact details before setting up a photography year.', [schoolForm]),
-            makeTaskGroup('2. Set up a photography year and classes', 'Create one project for the school year, then add the classes taking part.', [projectForm, classForm]),
-            makeTaskGroup('3. Add learners', 'Add learners individually or import a class list from a CSV file.', [learnerForm, csvForm]),
-            makeTaskGroup('4. Set up family access', 'Connect a parent or guardian to a learner, record photo consent, and manage learner access.', [
+            makeTaskGroup('School identity', 'This workspace is reserved for Saxonsea Primary School. Register it once if it does not yet exist; otherwise manage its details in the existing-record editor.', records.schools.some(function (item) { return String(item.name || '').trim().toLowerCase() === 'saxonsea primary school'; }) ? [schoolEditForm] : [schoolForm]),
+            makeTaskGroup('Academic years, photography projects and classes', 'Create a separate photography project for each academic year, then add the participating classes.', [projectForm, classForm]),
+            makeTaskGroup('Learner registration and imports', 'Add learners individually or import a class list from a CSV file.', [learnerForm, csvForm]),
+            makeTaskGroup('Parents, guardians and consent', 'Connect a parent or guardian to a learner, record photo consent, and manage learner access.', [
                 consentForm, pinForm, revokeAccessForm, guardianForm, guardianLinkForm
             ]),
-            makeTaskGroup('Manage existing records', 'Choose a record to update. Empty schools, projects and classes can be deleted; linked records should be deactivated instead.', [
-                schoolEditForm, projectEditForm, classEditForm, learnerEditForm
+            makeTaskGroup('Manage existing records', 'Update photography projects, classes and learner details. The Saxonsea school identity itself is permanent.', [
+                projectEditForm, classEditForm, learnerEditForm
             ])
         ].forEach(function (group) {
             schoolsSection.appendChild(group);
@@ -1767,7 +1786,7 @@
             schoolEditElement.elements.schoolEditEmail.value = item.contact_email || '';
             schoolEditElement.elements.schoolEditPhone.value = item.phone || '';
             schoolEditElement.elements.schoolEditAddress.value = item.address || '';
-            schoolEditElement.elements.schoolEditActive.value = String(item.is_active);
+            schoolEditElement.elements.schoolEditActive.value = 'true';
         });
         const projectEditElement = projectEditForm.querySelector('form');
         projectEditElement.elements.projectEditRecord.addEventListener('change', function () {
@@ -2318,9 +2337,22 @@
             bookingEditElement.elements.bookingDepositPaid.value = String(Boolean(record.deposit_paid_at));
             bookingEditElement.elements.bookingNotes.value = record.admin_notes || '';
         });
+        const bookingStats = element('div', 'stat-grid stat-grid--overview');
+        [
+            { label: 'New requests', value: records.bookings.filter(function (item) { return item.status === 'new'; }).length, tone: 'amber' },
+            { label: 'Contacted', value: records.bookings.filter(function (item) { return item.status === 'contacted'; }).length, tone: 'slate' },
+            { label: 'Confirmed', value: records.bookings.filter(function (item) { return item.status === 'confirmed'; }).length, tone: 'green' },
+            { label: 'Completed', value: records.bookings.filter(function (item) { return item.status === 'completed'; }).length, tone: 'bronze' },
+            { label: 'Cancelled / declined', value: records.bookings.filter(function (item) { return item.status === 'cancelled' || item.status === 'declined'; }).length, tone: 'slate' }
+        ].forEach(function (metric) {
+            const card = element('div', 'stat-card ' + metric.tone);
+            card.append(element('span', 'stat-label', metric.label), element('strong', '', String(metric.value)));
+            bookingStats.appendChild(card);
+        });
+        bookingsSection.appendChild(bookingStats);
         bookingsSection.appendChild(makeTaskGroup(
-            'Respond to booking requests',
-            'Open a request to record your response, schedule a session, and save deposit details.',
+            'Manage and schedule bookings',
+            'Review the request, select its service, record client contact, confirm or reschedule the session, and track deposits and internal notes here.',
             [bookingStatusForm]
         ));
         const bookingTablesPanel = makePanel('Booking requests');
@@ -2650,7 +2682,7 @@
             'Choose an order to update its production stage and delivery or collection progress.',
             [productionForm]
         ));
-        const productionTablesPanel = makePanel('Production queue');
+        const productionTablesPanel = makePanel('Production and delivery workflow');
         const productionTables = element('div', 'backend-tables');
         productionTables.id = 'production-tables';
         productionTablesPanel.appendChild(productionTables);
@@ -2827,15 +2859,45 @@
                 return { name: name, data: [], error: error };
             }
         }));
-        records.schools = schools;
-        records.projects = projects;
-        records.classes = classes;
-        records.learners = learners;
-        records.photos = photos;
+        // Scope the administrator interface to Saxonsea Primary School.
+        // This is a presentation/data-scope safeguard; database RLS must enforce the same rule server-side.
+        const saxonseaSchools = schools.filter(function (item) {
+            return String(item.name || '').trim().toLowerCase() === 'saxonsea primary school';
+        });
+        const schoolIds = new Set(saxonseaSchools.map(function (item) { return item.id; }));
+        const saxonseaProjects = projects.filter(function (item) { return schoolIds.has(item.school_id); });
+        const projectIds = new Set(saxonseaProjects.map(function (item) { return item.id; }));
+        const saxonseaClasses = classes.filter(function (item) { return projectIds.has(item.project_id); });
+        const classIds = new Set(saxonseaClasses.map(function (item) { return item.id; }));
+        const saxonseaLearners = learners.filter(function (item) { return classIds.has(item.class_id); });
+        const learnerIds = new Set(saxonseaLearners.map(function (item) { return item.id; }));
+        const saxonseaPhotos = photos.filter(function (item) { return projectIds.has(item.project_id); });
+        records.schools = saxonseaSchools;
+        records.otherSchools = schools.filter(function (item) { return !schoolIds.has(item.id); });
+        records.projects = saxonseaProjects;
+        records.classes = saxonseaClasses;
+        records.learners = saxonseaLearners;
+        records.photos = saxonseaPhotos;
         records.packages = packages;
         optionalCollections.forEach(function (result) {
             records[result.name] = result.data;
         });
+        const saxonseaOrders = records.orders.filter(function (item) { return learnerIds.has(item.learner_id); });
+        const orderIds = new Set(saxonseaOrders.map(function (item) { return item.id; }));
+        records.orders = saxonseaOrders;
+        records.orderItems = records.orderItems.filter(function (item) { return orderIds.has(item.order_id); });
+        records.payments = records.payments.filter(function (item) { return orderIds.has(item.order_id); });
+        records.orderHistory = records.orderHistory.filter(function (item) { return orderIds.has(item.order_id); });
+        records.paymentHistory = records.paymentHistory.filter(function (item) {
+            return records.payments.some(function (payment) { return payment.id === item.payment_id; });
+        });
+        records.downloadRequests = records.downloadRequests.filter(function (item) {
+            return learnerIds.has(item.learner_id) || orderIds.has(item.order_id);
+        });
+        records.photoBatches = records.photoBatches.filter(function (item) { return projectIds.has(item.project_id); });
+        records.learnerGuardians = records.learnerGuardians.filter(function (item) { return learnerIds.has(item.learner_id); });
+        const guardianIds = new Set(records.learnerGuardians.map(function (item) { return item.guardian_id; }));
+        records.guardians = records.guardians.filter(function (item) { return guardianIds.has(item.id); });
         records.audit = audit;
         updateDataSelectors();
         populateSettingsForm();
@@ -2923,7 +2985,7 @@
         const downloadContainer = document.getElementById('download-tables');
         const bookingHistoryContainer = document.getElementById('booking-history-tables');
         if (schoolContainer) schoolContainer.replaceChildren(
-            makeTable('Schools', ['School', 'Contact', 'Phone'], records.schools, function (item) {
+            makeTable('Saxonsea Primary School', ['School', 'Contact', 'Phone'], records.schools.filter(function (item) { return String(item.name || '').trim().toLowerCase() === 'saxonsea primary school'; }), function (item) {
             return [item.name, item.contact_email || '—', item.phone || '—'];
         }, {
             collection: 'schools',
@@ -2938,24 +3000,8 @@
                     { label: 'Created', value: item.created_at }
                 ];
             },
-            statusHeader: 'School access',
-            label: function (item) { return item.is_active ? 'Deactivate' : 'Activate'; },
-            changes: function (item) { return { is_active: !item.is_active }; },
-            success: 'School status updated.',
-            actions: function (item) {
-                if (records.projects.some(function (project) { return project.school_id === item.id; })) return [];
-                return [{
-                    label: 'Delete',
-                    danger: true,
-                    confirm: function () {
-                        return 'Permanently delete ' + item.name + '? This is only available when the school has no photography projects.';
-                    },
-                    success: 'School deleted.',
-                    run: function () {
-                        return window.MCMBackend.admin.remove('schools', item.id);
-                    }
-                }];
-            }
+            hideStatus: true,
+            actions: function () { return []; }
         }),
             makeTable('Projects', ['Project', 'School'], records.projects, function (item) {
             const school = records.schools.find(function (record) { return record.id === item.school_id; });
@@ -3314,7 +3360,7 @@
         });
         if (orderContainer) orderContainer.replaceChildren(orderTable);
         if (productionContainer) {
-            const productionPanel = makePanel('Production and delivery queue');
+            const productionPanel = makePanel('Production and delivery workflow');
             productionPanel.appendChild(makeTable(
                 'Fulfilment',
                 ['Reference', 'Learner', 'School / project', 'Payment', 'Production', 'Delivery', 'Delivery date', 'Created'],
@@ -3358,7 +3404,7 @@
                 }
             });
             const reportRows = Object.keys(reportMap).sort().map(function (key) { return reportMap[key]; });
-            const reportPanel = makePanel('Operational reports by school and project');
+            const reportPanel = makePanel('Saxonsea operational reports by project');
             const reportExport = element('button', 'btn btn-outline-primary btn-sm', 'Export reports CSV');
             reportExport.type = 'button';
             reportExport.addEventListener('click', function () {
