@@ -6,6 +6,7 @@
     let galleryPhotos = [];
     let activePackages = [];
     let downloadOrders = [];
+    let activePhotoIndex = 0;
 
     function loadSelection() {
         try {
@@ -41,7 +42,9 @@
     function money(cents) {
         return new Intl.NumberFormat('en-ZA', {
             style: 'currency',
-            currency: 'ZAR'
+            currency: 'ZAR',
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 2
         }).format((Number(cents) || 0) / 100);
     }
 
@@ -103,13 +106,25 @@
 
     function setLearnerSummary(learner) {
         const name = document.querySelector('[data-learner-name]');
-        const reference = document.querySelector('[data-gallery-reference]');
         const school = document.querySelector('[data-gallery-school]');
         const grade = document.querySelector('[data-gallery-grade]');
         if (name) name.textContent = learner.name;
-        if (reference) reference.textContent = 'Private access';
         if (school) school.textContent = learner.school;
         if (grade) grade.textContent = learner.className;
+    }
+
+    function openGalleryPhoto(index) {
+        const photo = galleryPhotos[index];
+        const modalElement = document.getElementById('galleryLightbox');
+        const image = document.querySelector('[data-gallery-lightbox-image]');
+        if (!photo || !modalElement || !image || !window.bootstrap || !window.bootstrap.Modal) return;
+
+        activePhotoIndex = index;
+        image.src = photo.url;
+        image.alt = photo.title;
+        const modal = window.bootstrap.Modal.getInstance(modalElement) ||
+            new window.bootstrap.Modal(modalElement);
+        modal.show();
     }
 
     function appendAccessLink(notice) {
@@ -135,16 +150,29 @@
         packages.forEach(function (item) {
             const card = element('article', compact ? 'package-card package-card--compact' : 'package-card');
             card.append(
+                element('p', 'package-card__eyebrow', 'Saxonsea Primary School 2027'),
                 element('h3', '', item.name),
-                element('p', 'package-price', money(item.price_cents)),
-                element('p', '', item.description || 'Photography package')
+                element('p', 'package-price', money(item.price_cents))
             );
+            const inclusions = String(item.description || '').split(/\r?\n/).map(function (line) {
+                return line.trim().replace(/^[-•]\s*/, '');
+            }).filter(Boolean);
+            if (inclusions.length) {
+                const list = element('ul', 'package-includes');
+                inclusions.forEach(function (description) {
+                    list.appendChild(element('li', '', description));
+                });
+                card.appendChild(list);
+            } else {
+                card.appendChild(element('p', 'package-description', 'Photography package details will be shared soon.'));
+            }
             if (!compact) {
                 const label = element('label', 'form-check d-flex align-items-center gap-2');
                 const checkbox = document.createElement('input');
                 checkbox.type = 'checkbox';
                 checkbox.className = 'form-check-input m-0';
                 checkbox.checked = selection.packageIds.has(item.id);
+                checkbox.setAttribute('aria-label', 'Add ' + item.name + ' to your order request');
                 checkbox.addEventListener('change', function () {
                     if (checkbox.checked && !selection.packageIds.has(item.id) && selection.packageIds.size >= 10) {
                         checkbox.checked = false;
@@ -223,6 +251,11 @@
                 element('p', 'mb-2', 'Package estimate: ' + money(total)),
                 element('p', 'small text-muted mb-0', 'No payment is taken online. MCM Photography will confirm the order and payment arrangements.')
             );
+            if (summary === cartSummary || summary === storeSummary) {
+                const reviewOrder = element('a', 'btn btn-primary w-100 mt-3', 'Review order request');
+                reviewOrder.href = 'school-checkout.html';
+                summary.appendChild(reviewOrder);
+            }
         });
         updateSelectionCount();
     }
@@ -231,27 +264,45 @@
         const root = document.querySelector('[data-learner-gallery]');
         if (!root) return;
         root.replaceChildren();
+        const cover = document.querySelector('[data-album-cover]');
         if (!galleryPhotos.length) {
+            if (cover) cover.removeAttribute('src');
             root.appendChild(element('p', 'col-12 text-muted', 'There are no published photographs in this gallery yet.'));
             updateSelectionCount();
             return;
         }
+        if (cover) {
+            cover.src = galleryPhotos[0].url;
+            cover.referrerPolicy = 'no-referrer';
+        }
         galleryPhotos.forEach(function (photo) {
-            const column = element('div', 'col-sm-6 col-lg-4');
-            const card = element('article', 'gallery-photo-card h-100');
+            const column = element('div', 'sp-photo-grid__item');
+            const card = element('article', 'gallery-photo-card');
+            const label = element('label', 'gallery-photo-select');
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.className = 'gallery-photo-select__input';
+            checkbox.checked = selection.photoIds.has(photo.id);
+            checkbox.setAttribute('aria-label', (checkbox.checked ? 'Remove ' : 'Add ') + photo.title +
+                (checkbox.checked ? ' from' : ' to') + ' your order selection');
+            const heart = element('i', checkbox.checked ? 'bi bi-heart-fill' : 'bi bi-heart');
+            heart.setAttribute('aria-hidden', 'true');
+            label.classList.toggle('is-selected', checkbox.checked);
+            label.append(checkbox, heart, element('span', 'visually-hidden', 'Select photograph for order'));
+
+            const preview = element('button', 'gallery-photo-card__preview');
+            preview.type = 'button';
+            preview.setAttribute('aria-label', 'View ' + photo.title);
             const image = document.createElement('img');
-            image.className = 'img-fluid';
+            image.className = 'gallery-photo-card__image';
             image.src = photo.url;
             image.alt = photo.title;
             image.loading = 'lazy';
             image.referrerPolicy = 'no-referrer';
-            const title = element('p', 'gallery-photo-card__meta mb-2', photo.title);
-            const label = element('label', 'form-check d-flex align-items-center gap-2 px-3 pb-3');
-            const checkbox = document.createElement('input');
-            checkbox.type = 'checkbox';
-            checkbox.className = 'form-check-input m-0';
-            checkbox.checked = selection.photoIds.has(photo.id);
-            checkbox.setAttribute('aria-label', 'Select ' + photo.title + ' for an order request');
+            preview.appendChild(image);
+            preview.addEventListener('click', function () {
+                openGalleryPhoto(galleryPhotos.indexOf(photo));
+            });
             checkbox.addEventListener('change', function () {
                 if (checkbox.checked && !selection.photoIds.has(photo.id) && selection.photoIds.size >= 20) {
                     checkbox.checked = false;
@@ -260,11 +311,15 @@
                 }
                 if (checkbox.checked) selection.photoIds.add(photo.id);
                 else selection.photoIds.delete(photo.id);
+                label.classList.toggle('is-selected', checkbox.checked);
+                heart.className = checkbox.checked ? 'bi bi-heart-fill' : 'bi bi-heart';
+                checkbox.setAttribute('aria-label', (checkbox.checked ? 'Remove ' : 'Add ') +
+                    photo.title + ' ' + (checkbox.checked ? 'from' : 'to') + ' your order selection');
                 saveSelection();
                 renderCart();
             });
-            label.append(checkbox, element('span', '', 'Select for order request'));
-            const downloadStatus = element('p', 'gallery-photo-card__meta px-3 mb-2', '');
+            const title = element('p', 'gallery-photo-card__meta mb-2', photo.title);
+            const downloadStatus = element('p', 'gallery-photo-card__download-status', '');
             const associatedOrder = downloadOrders.find(function (order) {
                 return order.status !== 'cancelled' &&
                     (order.items || []).some(function (item) {
@@ -277,15 +332,16 @@
             const downloadButton = element(
                 'button',
                 'btn btn-sm btn-outline-primary mx-3 mb-3',
-                request && request.status === 'approved' ? 'Download original' :
-                    (request && request.status === 'pending' ? 'Download approval pending' :
-                        (request && request.status === 'rejected' ? 'Request download again' : 'Request download'))
+                !associatedOrder ? 'Order photo first' :
+                    (request && request.status === 'approved' ? 'Download original' :
+                        (request && request.status === 'pending' ? 'Download approval pending' :
+                            (request && request.status === 'rejected' ? 'Request download again' : 'Request download')))
             );
             downloadButton.type = 'button';
             downloadButton.disabled = !associatedOrder ||
                 Boolean(request && request.status === 'approved' && Number(request.download_count) >= 5) ||
                 Boolean(request && request.status === 'pending');
-            if (!associatedOrder) downloadStatus.textContent = 'Order this photograph before requesting its original.';
+            if (!associatedOrder) downloadStatus.textContent = 'Select this photograph and submit your order request before requesting the original.';
             else if (request && request.status === 'approved' && Number(request.download_count) >= 5) {
                 downloadStatus.textContent = 'Download limit reached.';
                 downloadButton.textContent = 'Download limit reached';
@@ -330,7 +386,7 @@
                     downloadButton.disabled = false;
                 }
             });
-            card.append(image, title, label, downloadStatus, downloadButton);
+            card.append(label, preview, title, downloadStatus, downloadButton);
             column.appendChild(card);
             root.appendChild(column);
         });
@@ -359,7 +415,7 @@
         } catch (error) {
             button.disabled = false;
             const notice = showNotice(
-                document.querySelector('.school-page-hero .container'),
+                document.querySelector('.sp-gallery-content .container'),
                 error.message || 'Unable to end this session.',
                 'alert-danger'
             );
@@ -369,30 +425,110 @@
 
     function connectGallery() {
         const galleryRoot = document.querySelector('[data-learner-gallery]');
-        const hero = document.querySelector('.school-page-hero .container');
-        const actions = document.querySelector('.gallery-hero-panel__actions');
+        const actions = document.querySelector('[data-gallery-header-actions]');
         if (!galleryRoot) return;
+
+        const header = document.querySelector('.sp-header');
+        const albumCover = document.querySelector('.sp-album-cover');
+        if (header && albumCover) {
+            const updateHeader = function () {
+                const opaqueAt = Math.max(24, albumCover.offsetHeight - header.offsetHeight);
+                header.classList.toggle('is-scrolled', window.scrollY >= opaqueAt);
+            };
+            updateHeader();
+            window.addEventListener('scroll', updateHeader, { passive: true });
+            window.addEventListener('resize', updateHeader);
+        }
 
         if (actions) {
             actions.replaceChildren();
-            const orderStatus = element('a', 'btn btn-primary', 'Order status');
+            const menuToggle = document.querySelector('[data-gallery-menu-toggle]');
+            const menuBackdrop = document.querySelector('[data-gallery-menu-backdrop]');
+            const drawerHeading = element('div', 'sp-gallery-drawer-heading');
+            const drawerMark = element('span', 'sp-gallery-drawer-mark');
+            const drawerMarkIcon = element('i', 'bi bi-mortarboard-fill');
+            drawerMarkIcon.setAttribute('aria-hidden', 'true');
+            drawerMark.appendChild(drawerMarkIcon);
+            const drawerBrand = element('div', 'sp-gallery-drawer-brand');
+            drawerBrand.append(element('strong', '', 'SAXONSEA'), element('small', '', 'PARENT PORTAL'));
+            const closeMenu = element('button', 'sp-gallery-menu-close');
+            closeMenu.type = 'button';
+            closeMenu.setAttribute('aria-label', 'Close menu');
+            const closeMenuIcon = element('i', 'bi bi-x-lg');
+            closeMenuIcon.setAttribute('aria-hidden', 'true');
+            closeMenu.appendChild(closeMenuIcon);
+            drawerHeading.append(drawerMark, drawerBrand, closeMenu);
+            const drawerLabel = element('p', 'sp-gallery-drawer-label', 'YOUR ACCOUNT');
+            const orderStatus = element('a', 'sp-gallery-header-action', 'Order status');
             orderStatus.href = 'school-order-tracking.html';
-            const signOut = element('button', 'btn btn-outline-primary', 'Sign out');
+            const orderStatusIcon = element('i', 'bi bi-receipt');
+            orderStatusIcon.setAttribute('aria-hidden', 'true');
+            orderStatus.prepend(orderStatusIcon);
+            const signOut = element('button', 'sp-gallery-header-action sp-gallery-header-action--quiet', 'Sign out');
             signOut.type = 'button';
+            const signOutIcon = element('i', 'bi bi-box-arrow-right');
+            signOutIcon.setAttribute('aria-hidden', 'true');
+            signOut.prepend(signOutIcon);
             signOut.addEventListener('click', function () {
                 endParentSession(signOut);
             });
-            actions.append(orderStatus, signOut);
+            const drawerFooter = element('p', 'sp-gallery-drawer-footer');
+            drawerFooter.append(element('span', '', 'Photography services by'), element('strong', '', 'MCM Photography'));
+            actions.append(drawerHeading, drawerLabel, orderStatus, signOut, drawerFooter);
+
+            if (menuToggle && menuBackdrop) {
+                const closeDrawer = function (restoreFocus) {
+                    actions.classList.remove('is-open');
+                    menuBackdrop.hidden = true;
+                    menuToggle.setAttribute('aria-expanded', 'false');
+                    actions.setAttribute('aria-hidden', String(window.innerWidth <= 575.98));
+                    document.body.classList.remove('sp-gallery-menu-open');
+                    if (restoreFocus) menuToggle.focus();
+                };
+                const syncDrawerForViewport = function () {
+                    if (window.innerWidth > 575.98) closeDrawer(false);
+                    else actions.setAttribute('aria-hidden', String(!actions.classList.contains('is-open')));
+                };
+                menuToggle.addEventListener('click', function () {
+                    actions.classList.add('is-open');
+                    menuBackdrop.hidden = false;
+                    menuToggle.setAttribute('aria-expanded', 'true');
+                    actions.setAttribute('aria-hidden', 'false');
+                    document.body.classList.add('sp-gallery-menu-open');
+                    window.setTimeout(function () {
+                        if (actions.classList.contains('is-open')) closeMenu.focus();
+                    }, 50);
+                });
+                closeMenu.addEventListener('click', function () {
+                    closeDrawer(true);
+                });
+                menuBackdrop.addEventListener('click', function () {
+                    closeDrawer(true);
+                });
+                document.addEventListener('keydown', function (event) {
+                    if (event.key === 'Escape' && actions.classList.contains('is-open')) {
+                        closeDrawer(true);
+                    }
+                });
+                window.addEventListener('resize', syncDrawerForViewport);
+                syncDrawerForViewport();
+            }
         }
         document.querySelectorAll('[data-gallery-tab]').forEach(function (tab) {
             tab.addEventListener('click', function () {
                 switchGalleryTab(tab.dataset.galleryTab);
             });
         });
+        document.querySelectorAll('[data-lightbox-nav]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                const direction = button.dataset.lightboxNav === 'next' ? 1 : -1;
+                const nextIndex = (activePhotoIndex + direction + galleryPhotos.length) % galleryPhotos.length;
+                openGalleryPhoto(nextIndex);
+            });
+        });
         const requestedTab = new URLSearchParams(window.location.search).get('tab');
         switchGalleryTab(['gallery', 'store', 'cart'].includes(requestedTab) ? requestedTab : 'gallery');
         setLearnerSummary({ name: 'Loading gallery…', school: 'Loading…', className: 'Loading…' });
-        showNotice(hero, 'Submit an unpaid order request for selected photos or packages. No online payment is taken.', 'alert-info');
         showNotice(galleryRoot.parentElement, 'Loading your private gallery…', 'alert-info');
 
         Promise.all([
@@ -594,7 +730,7 @@
             if (!configured) {
                 showNotice(accessPage, 'This private gallery is locked. ' + configurationMessage +
                     ' No learner or photograph data is loaded.');
-                document.querySelectorAll('.gallery-tabs, [data-gallery-view], .gallery-hero-panel__actions').forEach(function (node) {
+                document.querySelectorAll('.gallery-tabs, [data-gallery-view], [data-gallery-header-actions]').forEach(function (node) {
                     node.hidden = true;
                     node.style.display = 'none';
                 });

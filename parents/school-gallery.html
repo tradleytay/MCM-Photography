@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <title>Learner Gallery — MCM Photography</title>
-    <meta name="description" content="View your learner gallery and customise selections for school photography packages through the MCM Photography ordering portal.">
+    <title>My Gallery | Saxonsea Primary School</title>
+    <meta name="description" content="View your private Saxonsea Primary School photography gallery and order photographs.">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
@@ -16,88 +16,69 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
     <link href="../css/bootstrap.min.css" rel="stylesheet">
     <link href="../css/style.css" rel="stylesheet">
+    <link href="assets/parent-portal.css" rel="stylesheet">
 </head>
-<body>
-    <nav class="navbar navbar-expand-lg bg-white navbar-light fixed-top shadow py-lg-0 px-4 px-lg-5 wow fadeIn" data-wow-delay="0.2s">
-        <a href="../index.html" class="navbar-brand d-block d-lg-none">
-            <img src="../img/logo.png" alt="MCM Photography Logo" style="max-height: 60px;" class="me-2">
-            <span class="navbar-brand-text">MCM PHOTOGRAPHY</span>
-        </a>
-        <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse justify-content-between py-4 py-lg-0" id="navbarCollapse">
-            <div class="navbar-nav ms-auto py-0">
-                <a href="../index.html" class="nav-item nav-link">Home</a>
-                <a href="../school-photography.html" class="nav-item nav-link active">School Photography</a>
-            </div>
-            <a href="../index.html" class="navbar-brand bg-primary py-2 px-4 mx-3 d-none d-lg-block d-flex align-items-center">
-                <span class="h1 text-white mb-0">MCM PHOTOGRAPHY</span>
-            </a>
-            <div class="navbar-nav me-auto py-0">
-                <a href="../portfolio.html" class="nav-item nav-link">Gallery</a>
-                <a href="../contact.html" class="nav-item nav-link">Get In Touch</a>
-            </div>
-        </div>
-    </nav>
+<body class="saxonsea-parent-portal sp-gallery-page">
+<header class="sp-header">
+  <div class="sp-header-inner">
+    <a class="sp-brand" href="school-gallery.html" aria-label="Saxonsea Primary School parent portal">
+      <span class="sp-crest"><i class="bi bi-mortarboard-fill"></i></span>
+      <span><strong>SAXONSEA</strong><small>PRIMARY SCHOOL</small></span>
+    </a>
+    <div class="sp-header-note"><span class="sp-live-dot"></span> SCHOOL PHOTOGRAPHY PORTAL</div>
+    <button class="sp-gallery-menu-toggle" type="button" data-gallery-menu-toggle aria-controls="gallery-navigation-drawer" aria-expanded="false" aria-label="Open parent navigation">
+      <i class="bi bi-list" aria-hidden="true"></i>
+    </button>
+    <nav class="sp-gallery-header-actions" id="gallery-navigation-drawer" data-gallery-header-actions aria-label="Parent navigation" aria-hidden="false"></nav>
+  </div>
+</header>
 
-    <section class="container-xxl py-5 school-page-hero">
-        <div class="container">
-            <div class="row g-4 align-items-center justify-content-between">
-                <div class="col-xl-7 wow fadeInUp" data-wow-delay="0.1s">
-                    <p class="text-primary text-uppercase mb-2">Private gallery</p>
-                    <h1 class="display-6 mb-3">Private learner gallery</h1>
-                    <p class="lead mb-0">Select approved photographs or packages and submit an unpaid order request for confirmation.</p>
-                </div>
-                <div class="col-xl-5 wow fadeInUp" data-wow-delay="0.2s">
-                    <div class="gallery-hero-panel">
-                        <div class="gallery-hero-panel__header">
-                            <div>
-                                <p class="small-label">Gallery access</p>
-                                <strong data-learner-name>Parent gallery</strong>
-                            </div>
-                            <span class="gallery-tag" data-gallery-reference>Ref: --</span>
-                        </div>
-                        <div class="gallery-hero-panel__details">
-                            <div>
-                                <span>School</span>
-                                <strong data-gallery-school>School name</strong>
-                            </div>
-                            <div>
-                                <span>Grade</span>
-                                <strong data-gallery-grade>Grade</strong>
-                            </div>
-                        </div>
-                        <div class="gallery-hero-panel__actions">
-                            <a href="school-gallery.html?tab=gallery" class="btn btn-primary">View gallery</a>
-                            <a href="school-gallery.html?tab=favourites" class="btn btn-outline-primary">Favourites</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
+<button class="sp-gallery-drawer-backdrop" type="button" data-gallery-menu-backdrop aria-label="Close parent navigation" hidden></button>
+
+<a class="sp-help-fab" href="mailto:mcmphotographyct@gmail.com" aria-label="Contact MCM Photography for help">
+    <i class="bi bi-question-circle" aria-hidden="true"></i>
+    <span>Need help?</span>
+</a>
+
+    <section class="sp-album-cover" aria-labelledby="album-title">
+        <img class="sp-album-cover__image" data-album-cover alt="" aria-hidden="true">
+        <div class="sp-album-cover__shade"></div>
+        <div class="sp-album-cover__content">
+            <p class="sp-album-cover__eyebrow" data-gallery-school>Private school collection</p>
+            <h1 id="album-title" data-gallery-grade>School photographs</h1>
+            <a href="#photo-gallery" class="sp-album-cover__button">View gallery</a>
         </div>
     </section>
 
-    <section class="container-xxl pb-5">
+    <section class="container-xxl sp-gallery-content pb-5" id="photo-gallery">
         <div class="container">
-            <nav class="gallery-tabs" aria-label="Gallery navigation">
-                <button type="button" class="gallery-tab is-active" data-gallery-tab="gallery">Gallery</button>
-                <button type="button" class="gallery-tab" data-gallery-tab="store">Packages</button>
-                <button type="button" class="gallery-tab" data-gallery-tab="cart">Cart</button>
-            </nav>
+            <div class="sp-gallery-heading">
+                <div>
+                    <p class="sp-eyebrow mb-1">Saxonsea Primary School</p>
+                    <h2 class="h3 mb-0" data-learner-name>Your photo collection</h2>
+                </div>
+                <nav class="gallery-tabs" aria-label="Gallery navigation" role="tablist">
+                    <button type="button" class="gallery-tab is-active" data-gallery-tab="gallery" role="tab" aria-selected="true"><i class="bi bi-images"></i> Photos</button>
+                    <button type="button" class="gallery-tab" data-gallery-tab="store" role="tab" aria-selected="false"><i class="bi bi-gift"></i> Packages</button>
+                    <button type="button" class="gallery-tab" data-gallery-tab="cart" role="tab" aria-selected="false"><i class="bi bi-bag"></i> Order selection</button>
+                </nav>
+            </div>
 
             <div class="gallery-view is-active" data-gallery-view="gallery">
                 <div class="gallery-toolbar">
                     <span><strong data-selected-count>0</strong> selected</span>
-                    <a href="school-checkout.html" class="btn btn-primary">Review order request</a>
+                    <a href="school-checkout.html" class="btn btn-primary">Review selection</a>
                 </div>
-                <div class="row g-4" data-learner-gallery></div>
+                <p class="sp-order-note">Selected photographs are sent as an order request. No online payment is taken.</p>
+                <div class="row sp-photo-grid" data-learner-gallery></div>
             </div>
 
             <div class="gallery-view" data-gallery-view="store">
                 <div class="row g-4 align-items-start">
                     <div class="col-lg-8">
-                        <div class="package-list" data-store-packages></div>
+                        <p class="sp-eyebrow mb-1">School photography 2027</p>
+                        <h2 class="h3 mb-4">Choose your package</h2>
+                        <div class="package-list sp-package-grid" data-store-packages></div>
                     </div>
                     <div class="col-lg-4">
                         <div class="summary-box" data-store-summary></div>
@@ -123,7 +104,7 @@
             <div class="modal-content border-0">
                 <div class="modal-body p-0 position-relative">
                     <button type="button" class="btn-close gallery-lightbox-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    <img src="" alt="Selected photograph" class="gallery-lightbox-image">
+                    <img src="" alt="Selected photograph" class="gallery-lightbox-image" data-gallery-lightbox-image>
                     <div class="gallery-lightbox-controls">
                         <button type="button" class="btn btn-light" data-lightbox-nav="prev">Previous</button>
                         <button type="button" class="btn btn-light" data-lightbox-nav="next">Next</button>
@@ -133,18 +114,8 @@
         </div>
     </div>
 
-    <div class="container-fluid bg-dark text-white border-top border-secondary px-0">
-        <div class="d-flex flex-column flex-md-row justify-content-between">
-            <div class="py-4 px-5 text-center text-md-start">
-                <p class="mb-0">&copy; <a class="text-primary" href="../index.html">MCM Photography</a> · All rights reserved.</p>
-            </div>
-            <div class="py-4 px-5 text-center text-md-end">
-                <p class="mb-0">Cape Town • School photography • Private gallery</p>
-            </div>
-        </div>
-    </div>
-
-    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+<footer class="sp-footer"><div class="sp-footer-inner"><div><strong>SAXONSEA PRIMARY SCHOOL</strong><span>Private school photography portal</span></div><p>Photography services provided by <strong>MCM Photography</strong></p></div></footer>
+<script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../lib/wow/wow.min.js"></script>
     <script src="../lib/easing/easing.min.js"></script>
