@@ -288,6 +288,7 @@
             const heart = element('i', checkbox.checked ? 'bi bi-heart-fill' : 'bi bi-heart');
             heart.setAttribute('aria-hidden', 'true');
             label.classList.toggle('is-selected', checkbox.checked);
+            card.classList.toggle('is-selected', checkbox.checked);
             label.append(checkbox, heart, element('span', 'visually-hidden', 'Select photograph for order'));
 
             const preview = element('button', 'gallery-photo-card__preview');
@@ -312,39 +313,49 @@
                 if (checkbox.checked) selection.photoIds.add(photo.id);
                 else selection.photoIds.delete(photo.id);
                 label.classList.toggle('is-selected', checkbox.checked);
+                card.classList.toggle('is-selected', checkbox.checked);
                 heart.className = checkbox.checked ? 'bi bi-heart-fill' : 'bi bi-heart';
                 checkbox.setAttribute('aria-label', (checkbox.checked ? 'Remove ' : 'Add ') +
                     photo.title + ' ' + (checkbox.checked ? 'from' : 'to') + ' your order selection');
                 saveSelection();
                 renderCart();
             });
-            const title = element('p', 'gallery-photo-card__meta mb-2', photo.title);
-            const downloadStatus = element('p', 'gallery-photo-card__download-status', '');
+            const meta = element('div', 'gallery-photo-card__footer');
+            const title = element('p', 'gallery-photo-card__meta mb-0', photo.title);
+            meta.appendChild(title);
             const associatedOrder = downloadOrders.find(function (order) {
                 return order.status !== 'cancelled' &&
                     (order.items || []).some(function (item) {
                         return item.item_type === 'photo' && item.photo_id === photo.id;
                     });
             });
+            const downloadStatus = element('p', 'gallery-photo-card__download-status', '');
             const request = associatedOrder && (associatedOrder.downloads || []).find(function (item) {
                 return item.photo_id === photo.id;
             });
             const downloadButton = element(
                 'button',
-                'btn btn-sm btn-outline-primary mx-3 mb-3',
-                !associatedOrder ? 'Order photo first' :
-                    (request && request.status === 'approved' ? 'Download original' :
-                        (request && request.status === 'pending' ? 'Download approval pending' :
-                            (request && request.status === 'rejected' ? 'Request download again' : 'Request download')))
+                'gallery-photo-card__download',
+                ''
             );
             downloadButton.type = 'button';
+            const downloadIcon = element('i', 'bi bi-download');
+            downloadIcon.setAttribute('aria-hidden', 'true');
+            downloadButton.appendChild(downloadIcon);
             downloadButton.disabled = !associatedOrder ||
                 Boolean(request && request.status === 'approved' && Number(request.download_count) >= 5) ||
                 Boolean(request && request.status === 'pending');
-            if (!associatedOrder) downloadStatus.textContent = 'Select this photograph and submit your order request before requesting the original.';
-            else if (request && request.status === 'approved' && Number(request.download_count) >= 5) {
+            downloadButton.setAttribute('aria-label', !associatedOrder ? 'Submit an order before downloading' :
+                (request && request.status === 'approved' ? 'Download original' :
+                    (request && request.status === 'pending' ? 'Download approval pending' :
+                        (request && request.status === 'rejected' ? 'Request download again' : 'Request download'))));
+            downloadButton.title = downloadButton.getAttribute('aria-label');
+            if (!associatedOrder) downloadStatus.textContent = 'Submit an order before requesting the original.';
+            else if (!request) downloadStatus.textContent = 'Request the original from MCM.';
+            if (request && request.status === 'approved' && Number(request.download_count) >= 5) {
                 downloadStatus.textContent = 'Download limit reached.';
-                downloadButton.textContent = 'Download limit reached';
+                downloadButton.setAttribute('aria-label', 'Download limit reached');
+                downloadButton.title = 'Download limit reached';
             } else if (request && request.status === 'pending') {
                 downloadStatus.textContent = 'Waiting for MCM to review your download request.';
             }
@@ -376,9 +387,10 @@
                         downloadStatus.textContent = result.status === 'pending'
                             ? 'Download request sent. MCM must approve it before the original is available.'
                             : 'Download request status: ' + result.status + '.';
-                        downloadButton.textContent = result.status === 'pending'
+                        downloadButton.setAttribute('aria-label', result.status === 'pending'
                             ? 'Download approval pending'
-                            : 'Request download';
+                            : 'Request download');
+                        downloadButton.title = downloadButton.getAttribute('aria-label');
                         downloadButton.disabled = result.status === 'pending';
                     }
                 } catch (error) {
@@ -386,7 +398,8 @@
                     downloadButton.disabled = false;
                 }
             });
-            card.append(label, preview, title, downloadStatus, downloadButton);
+            meta.appendChild(downloadButton);
+            card.append(label, preview, meta, downloadStatus);
             column.appendChild(card);
             root.appendChild(column);
         });
@@ -446,9 +459,10 @@
             const menuBackdrop = document.querySelector('[data-gallery-menu-backdrop]');
             const drawerHeading = element('div', 'sp-gallery-drawer-heading');
             const drawerMark = element('span', 'sp-gallery-drawer-mark');
-            const drawerMarkIcon = element('i', 'bi bi-mortarboard-fill');
-            drawerMarkIcon.setAttribute('aria-hidden', 'true');
-            drawerMark.appendChild(drawerMarkIcon);
+            const drawerMarkLogo = document.createElement('img');
+            drawerMarkLogo.src = '../img/saxonsea%20logo.jpeg';
+            drawerMarkLogo.alt = 'Saxonsea Primary School crest';
+            drawerMark.appendChild(drawerMarkLogo);
             const drawerBrand = element('div', 'sp-gallery-drawer-brand');
             drawerBrand.append(element('strong', '', 'SAXONSEA'), element('small', '', 'PARENT PORTAL'));
             const closeMenu = element('button', 'sp-gallery-menu-close');
@@ -554,7 +568,7 @@
             showNotice(
                 galleryRoot.parentElement,
                 galleryPhotos.length
-                    ? 'Your private gallery is ready. Image links expire automatically for your protection.'
+                    ? 'Your private gallery is ready. To select an image, press the heart.'
                     : 'There are no published photographs in this gallery yet.',
                 'alert-info'
             );
